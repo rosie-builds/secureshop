@@ -10,3 +10,9 @@ https://rosie-builds.github.io/secureshop/
 - This repository holds the built output, not the source project.
 
 Product photos are bundled under `images/`; all icons, the logo and the hero artwork are CSS/SVG.
+
+## Deployment
+
+- GitHub Pages is served from the `gh-pages` branch (root). `main` holds the same built output.
+- The site is a static export built with `basePath: "/secureshop"`, so every asset URL starts with `/secureshop/`.
+- To publish an update, replace the contents of `gh-pages` with a fresh export and push.
