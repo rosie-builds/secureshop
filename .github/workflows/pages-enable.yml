@@ -1,0 +1,21 @@
+name: enable-pages
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable Pages from main root
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          body='{"source":{"branch":"main","path":"/"}}'
+          code=$(curl -s -o post.json -w "%{http_code}" -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -d "$body" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages")
+          echo "POST=$code"; cat post.json
+          if [ "$code" != "201" ]; then
+            code2=$(curl -s -o put.json -w "%{http_code}" -X PUT -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -d "$body" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages")
+            echo "PUT=$code2"; cat put.json
+          fi
