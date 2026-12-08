@@ -1,5 +1,7 @@
 name: enable-pages
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
 permissions:
   contents: read
   pages: write
