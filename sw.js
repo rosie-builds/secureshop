@@ -1,14 +1,11 @@
-const CACHE = "secureshop-v1";
-// Relative to the service worker's own URL (/secureshop/sw.js), so the app works from a subpath.
+const CACHE = "secureshop-v2";
 const PRECACHE = [
   "./",
-  "manifest.webmanifest",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/maskable-512.png",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-512.png",
 ];
-
-const SHELL = new URL("./", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,10 +36,10 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(SHELL, copy));
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(SHELL).then((hit) => hit || Response.error()))
+        .catch(() => caches.match(request).then((hit) => hit || caches.match("./")))
     );
     return;
   }
@@ -51,7 +48,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(request).then((hit) => {
       if (hit) return hit;
       return fetch(request).then((response) => {
-        if (response && response.ok && response.type === "basic") {
+        if (response && response.status === 200 && response.type === "basic") {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
         }
